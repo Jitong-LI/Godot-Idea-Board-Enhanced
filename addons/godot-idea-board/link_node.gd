@@ -107,6 +107,11 @@ func init(data:Dictionary):
 	locked_button.add_theme_color_override("icon_hover_color", Color.from_string("fada79",Color.WHITE))
 
 func _ready():
+	if get_parent() and get_parent().has_method("set_dirty"):
+		target_line_edit.text_changed.connect(get_parent().set_dirty)
+		context_menu.toggle_lock_selected.connect(get_parent().set_dirty)
+		locked_button.pressed.connect(get_parent().set_dirty)
+
 	for item in get_titlebar_hbox().get_children():
 		item.visible = false
 		item.size = Vector2.ZERO

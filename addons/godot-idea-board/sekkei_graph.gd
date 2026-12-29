@@ -40,10 +40,10 @@ var save_json_file_path:String = ""
 
 var is_window:bool
 
-var dirty = false
-var _data_init_completed:bool  =false
-
-var is_first:bool = false
+var dirty := false
+var _data_init_completed := false
+var loaded_path := ""
+var loaded_version := ""
 
 ## テキストの色テーマ初期設定
 var default_text_color_theme = "TrLight"
@@ -58,6 +58,8 @@ var add_label: = false
 #-----------------------------------------------------------
 var _main
 var _canvas_menu
+var search_bar
+var _scale_layout := false
 
 var _is_right_dragging:bool = false
 
@@ -91,6 +93,17 @@ func init(main):
 	hbox.add_child(canvas_menu)
 	canvas_menu.init(self)
 	_canvas_menu = canvas_menu
+	search_bar = preload("res://addons/godot-idea-board/board_search_bar.tscn").instantiate()
+	add_child(search_bar)
+	# Put search before the native zoom tools, within reach even in split view.
+	var search_button := Button.new()
+	search_button.name = "SearchButton"
+	search_button.icon = get_icon("Search")
+	search_button.flat = true
+	search_button.tooltip_text = _S.tr("search_button") + ("  ⌘F" if OS.get_name() == "macOS" else "  Ctrl+F")
+	search_button.pressed.connect(search_bar.start)
+	hbox.add_child(search_button)
+	hbox.move_child(search_button, 0)
 
 	_canvas_menu.pressed_save_button.connect(_on_pressed_save_button)
 	_canvas_menu.pressed_group_button.connect(_on_pressed_group_button)
@@ -108,6 +121,12 @@ func init(main):
 	_canvas_menu.distribute_h_aligned.connect(_on_distribute_h_aligned)
 	_canvas_menu.distribute_v_aligned.connect(_on_distribute_v_aligned)
 	_canvas_menu.changed_volume.connect(_on_changed_volume)
+	_canvas_menu.changed_volume.connect(set_dirty)
+	_canvas_menu.color_changed_bg_color_picker_button.connect(set_dirty)
+	_canvas_menu.color_changed_grid_color_picker_button.connect(set_dirty)
+	_canvas_menu.aligned.connect(set_dirty)
+	_canvas_menu.distribute_h_aligned.connect(set_dirty)
+	_canvas_menu.distribute_v_aligned.connect(set_dirty)
 
 	_canvas_menu.pressed_sound_play_button.connect(_on_pressed_sound_play_button)
 	_canvas_menu.pressed_sound_stop_button.connect(_on_pressed_sound_stop_button)
@@ -130,10 +149,6 @@ func _ready():
 	node_selected.connect(_on_node_selected)
 	node_deselected.connect(_on_node_deselected)
 
-	is_first = true
-	await get_tree().create_timer(1).timeout
-	is_first = false
-	dirty = false
 
 
 
@@ -331,6 +346,26 @@ func _process(delta):
 	if _is_right_dragging:
 		_right_click_line.add_point(get_local_mouse_position())
 
+func _shortcut_input(event):
+	if not is_visible_in_tree() or not event is InputEventKey or not event.is_pressed():
+		return
+	if event.keycode != KEY_F or not event.is_command_or_control_pressed() or event.shift_pressed or event.alt_pressed:
+		return
+	# In split view the focused canvas wins, then the side selected in the sidebar.
+	if not is_window and _main.split_button.button_pressed:
+		var focus = get_viewport().gui_get_focus_owner()
+		var target = _main.sekkei_graph_1 if _main._is_left else _main.sekkei_graph_2
+		while focus:
+			if focus is GraphEdit:
+				target = focus
+				break
+			focus = focus.get_parent()
+		if target != self:
+			return
+	get_viewport().set_input_as_handled()
+	search_bar.start()
+
+
 func _gui_input(event):
 	if !visible : return
 
@@ -379,24 +414,37 @@ func _gui_input(event):
 #15. public methods
 #-----------------------------------------------------------
 func reset(json_data:Dictionary):
+	search_bar.close()
 	clear()
 	_data_init_completed = false
 	if "default_text_color_theme" in json_data:
 		default_text_color_theme = json_data.default_text_color_theme
 	if "default_line_color_theme" in json_data:
 		default_line_color_theme = json_data.default_line_color_theme
-	if "data" in json_data:
-		_add_nodes(json_data.data)
-	if "snap_distance" in json_data:
-		snapping_distance = json_data.snap_distance
 	if "use_snap" in json_data:
 		snapping_enabled = json_data.use_snap
+	# Shared layouts may specify an authoring scale. Older boards stay in pixels.
+	_scale_layout = json_data.get("editor_scale", 0) > 0
+	var ratio := editor_interface.get_editor_scale() / float(json_data.editor_scale) if _scale_layout else 1.0
+	if "snap_distance" in json_data:
+		snapping_distance = roundi(json_data.snap_distance * ratio)
+	if "data" in json_data:
+		var cards: Array = json_data.data
+		if not is_equal_approx(ratio, 1.0):
+			cards = cards.duplicate(true)
+			for card in cards:
+				for field in ["position_offset_x", "position_offset_y", "size_x", "size_y"]:
+					if card.has(field):
+						card[field] *= ratio
+		_add_nodes(cards)
 	if "minimap_enabled" in json_data:
 		minimap_enabled = json_data.minimap_enabled
 	if "zoom" in json_data:
 		zoom = json_data.zoom
 	if "scroll_offset_x" in json_data:
-		scroll_offset.x = json_data.scroll_offset_x
+		scroll_offset.x = json_data.scroll_offset_x * ratio
+	if "scroll_offset_y" in json_data:
+		scroll_offset.y = json_data.scroll_offset_y * ratio
 
 
 #	canvas_menu
@@ -423,22 +471,24 @@ func reset(json_data:Dictionary):
 		_canvas_menu.sound_h_slider.value = 0.3
 		_on_changed_volume(0.3)
 
-	await get_tree().create_timer(0.1).timeout # call_deferredより後にdirty有効化したい
+	# Restore controls synchronously. Deferred preview and style work must
+	# never reset dirty after the user has started typing.
 	_data_init_completed = true
-	is_first = true
-	await get_tree().create_timer(1).timeout
-	is_first = false
-	dirty = false
 
-func save():
-	#delete hidden nodes (deleted)
+func load_layout(path: String, contents: String, data: Dictionary):
+	save_json_file_path = path
+	loaded_path = path
+	loaded_version = contents.sha256_text()
+	reset(data)
+
+func save() -> bool:
+	return _main.save_graph(self)
+
+func layout_data() -> Dictionary:
 	var datas := []
 	for node in get_children():
-		if node is GraphNode:
-			if node.visible:
-				datas.append(node.get_data())
-			else:
-				node.queue_free()
+		if node is GraphNode and node.visible and not node.is_queued_for_deletion():
+			datas.append(node.get_data())
 	var canvas_menu_data:Dictionary = _canvas_menu.get_data()
 	var graph_edit_data:Dictionary = {
 		"data" = datas,
@@ -451,13 +501,11 @@ func save():
 		"default_text_color_theme" = default_text_color_theme,
 		"default_line_color_theme" = default_line_color_theme,
 	}
+	if _scale_layout:
+		graph_edit_data.editor_scale = editor_interface.get_editor_scale()
 	graph_edit_data.merge(canvas_menu_data)
 
-	var json_str = JSON.stringify(graph_edit_data)
-	var file = FileAccess.open(save_json_file_path,FileAccess.WRITE)
-	file.store_string(json_str)
-
-	dirty = false
+	return graph_edit_data
 
 func snap(pos:Vector2):
 	if snapping_enabled:
@@ -515,19 +563,20 @@ func link_jump(graph_path:String, target_id:int):
 				Vector2(snapping_distance * 4,snapping_distance * 4)
 				zoom = current_zoom
 	else:
-		save()
-		if _main.select_by_json_path(graph_path):
+		if dirty and not save():
+			return
+		if _main.select_by_json_path(graph_path, self):
 			link_jump.bind(graph_path, target_id).call_deferred()
 	pass
 
-func set_dirty():
-	if _data_init_completed and !is_first:
+func set_dirty(_value = null):
+	if _data_init_completed:
 		dirty = true
 
 func get_node_from_id(id):
 	if !id:return null
 	for node in get_children():
-		if node is GraphNode and node.get_data().id == id:
+		if node is GraphNode and not node.is_queued_for_deletion() and node.get_data().id == id:
 			return node
 	return null
 

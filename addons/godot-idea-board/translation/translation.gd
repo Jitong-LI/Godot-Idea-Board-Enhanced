@@ -58,14 +58,14 @@ func translate(id:String)->String:
 
 	var translations:Dictionary = strings_dict[id]
 	var locale:String = TranslationServer.get_locale()
-	if not locale in translations:
-#		print("warning: there is no locale '%s' for id '%s'" % [locale, id])
-#		FALLBACK!
-		return translations["en"]
-
-	var trans:String = translations[locale]
-#	print("id '%s' sucessfully translated on locale '%s' to '%s'" % [id, locale, trans])
-	return trans
+	# The editor language can differ from the project's runtime locale.
+	if Engine.is_editor_hint() and TranslationServer.has_method("get_tool_locale"):
+		locale = TranslationServer.call("get_tool_locale")
+	if not translations.has(locale):
+		match locale.replace("-", "_").get_slice("_", 0):
+			"zh": locale = "zh_Hans"
+			"ja": locale = "ja_JP"
+	return translations.get(locale, translations["en"])
 
 
 static func get_translation_singleton(node:Node, add_child_deferred:bool=true)->Node:

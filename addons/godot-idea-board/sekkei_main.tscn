@@ -248,6 +248,8 @@ theme_override_colors/font_color = Color(0.827451, 0.827451, 0.47451, 1)
 
 [node name="ConfirmationDialog" type="ConfirmationDialog" parent="."]
 
+[node name="SaveWarning" type="AcceptDialog" parent="."]
+
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
 
 [node name="Window" type="Window" parent="."]

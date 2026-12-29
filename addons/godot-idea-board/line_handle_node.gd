@@ -214,6 +214,16 @@ func init_handles():
 		handle_nodes.append(_parent.get_node_from_id(handle_node_id))
 
 func _ready():
+	if get_parent() and get_parent().has_method("set_dirty"):
+		line_edit.text_changed.connect(get_parent().set_dirty)
+		context_menu.changed_color.connect(get_parent().set_dirty)
+		context_menu.added_point.connect(get_parent().set_dirty)
+		context_menu.toggle_hide_editable_text.connect(get_parent().set_dirty)
+		context_menu.toggle_show_arrow_from.connect(get_parent().set_dirty)
+		context_menu.toggle_show_arrow_to.connect(get_parent().set_dirty)
+		context_menu.toggle_lock_selected.connect(get_parent().set_dirty)
+		locked_button.pressed.connect(get_parent().set_dirty)
+
 	for item in get_titlebar_hbox().get_children():
 		item.visible = false
 		item.size = Vector2.ZERO
@@ -504,7 +514,6 @@ func _on_changed_color_context_menu(color_str:String):
 
 	# 初期設定色テーマを置き換える
 	_parent.default_line_color_theme = color_theme
-	_parent.set_dirty()
 
 func _on_toggle_show_editable_text_context_menu(is_show):
 	for node in handle_nodes:

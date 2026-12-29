@@ -183,6 +183,17 @@ func init(data:Dictionary = {}):
 
 
 func _ready():
+	if get_parent() and get_parent().has_method("set_dirty"):
+		text_edit.text_changed.connect(get_parent().set_dirty)
+		header_line_edit.text_changed.connect(get_parent().set_dirty)
+		check_box.toggled.connect(get_parent().set_dirty)
+		markdown_toggled_button.toggled.connect(get_parent().set_dirty)
+		context_menu.checked.connect(get_parent().set_dirty)
+		context_menu.changed_sub_color.connect(get_parent().set_dirty)
+		context_menu.deleted_sub_color.connect(get_parent().set_dirty)
+		context_menu.toggle_lock_selected.connect(get_parent().set_dirty)
+		locked_button.pressed.connect(get_parent().set_dirty)
+
 	for item in get_titlebar_hbox().get_children():
 		item.visible = false
 		item.size = Vector2.ZERO
@@ -492,7 +503,6 @@ func _resize(size):
 	text_edit.custom_minimum_size = size - Vector2(0,title_h_box_container.size.y) - Vector2(0,menu_h_box_container.size.y)
 	text_edit.size =  size - Vector2(0,title_h_box_container.size.y) - Vector2(0,menu_h_box_container.size.y)
 
-	get_parent().set_dirty()
 	# ラベルはフォントサイズも追従する
 	if icon_name == "Label":
 		header_line_edit.add_theme_font_size_override("font_size", int(size.y/2))

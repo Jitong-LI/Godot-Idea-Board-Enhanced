@@ -1,71 +1,90 @@
-,en,ja_JP
-canvas_menu_save_button,Save,保存
-canvas_menu_group_button,Group,グループ
-canvas_menu_label_button,Label,ラベル
-canvas_menu_text_document_button,TxtDoc,テキスト
-canvas_menu_bg_color_label,Bg:,背景色:
-canvas_menu_lock_button,Lock,ロック
-canvas_menu_connect_button,Connect,接続
-canvas_menu_unlock_button,Unlock,ロック解除
-canvas_menu_sound_label,SndVol:,音量:
-Color,Color,色
-Black,Black,黒
-White,White,白
-Red,Red,赤
-Orange,Orange,橙
-Yellow,Yellow,黄
-Green,Green,緑
-Blue,Blue,青
-Purple,Purple,紫
-Custom,Custom,カスタム
-connect_size_err,Select 2 Nodes only.,2つだけ選択してください。
-Edited data will not be saved.,Edited data will not be saved.,編集中のデータは保存されません。
-Edited data will not be saved.text,Edited data will not be saved. \nAre you sure you want to switch the displayed data?,編集中のデータは保存されません。\n画面を切り替えてよろしいですか？
-Add json file.,Add json file.,レイアウトファイルを追加する
-Duplicate json file.,Duplicate json file.,レイアウトファイルをコピーする
-Rename json file.,Rename json file.,レイアウトファイルの名前を変更する
-Delete json file.,Delete json file.,レイアウトファイルを削除する
-[{0}.json] is invalid name.,[%s.json] is invalid name.,[%s] はファイル名にできないので名前を変えてください
-[{0}] is already exists.,[%s] is already exists.,[%s] はすでに存在します
-Lock,Lock,ロック
-Copy,Copy,コピー
-Paste,Paste,ペースト
-Copy only this,Copy only this,これだけコピー
-Task,Task,タスクにする
-Delete,Delete,削除
-Edit,Edit,編集
-Make TxtDoc,Create TxtDoc,このファイルからテキストをつくる
-Make Files,Create Files in this Dir,ディレクトリ内のファイルからつくる
-Copy Path,Copy Path,パスをコピー
-Copy Link,Copy Link,リンクコピー
-Show Play Scene Button,Show Play Scene Button,シーン再生ボタンを表示
-Edit Title,Edit Title,タイトル編集
-Save,Save,保存
-Group Lock,Group Lock,グループ範囲ロック
-Group Unlock,Group Unlock,グループ範囲ロック解除
-Bg Transparent Light,Bg Transparent Light,背景透明 - 字黒
-Bg Transparent Dark,Bg Transparent Dark,背景透明 - 字白
-Bg Light,Bg Light,背景白 - 字黒
-Bg Dark,Bg Dark,背景黒 - 字白
-Color White,Color White Line,白線
-Color Black,Color Black Line,黒線
-Hide Editable Text,Hide Editable Text,文字編集欄表示
-Add Point,Add Point,ポイント追加
-Remove Point,Remove Point,ポイント削除
-Arrow To,Arrow To,矢印 終点
-Arrow From,Arrow From,矢印 始点
-Arrow Type Normal,Arrow Type Normal,通常
-Play Dialogic Timeline,Play Dialogic Timeline,Dialogic Timelineシーン再生
-main_dir_not_exists,[%s] is not exists.,[%s]は存在しないディレクトリです。
-main_changed_dir_path,changed directory to [%s],[%s] へディレクトリを変更しました。
-tooltip_main_window_button,Open Floating Window,別ウィンドウで開く/閉じる
-tooltip_main_split_button,Toggle H Split View,左右ビューに切り替える
-tooltip_main_left_button,Select Left(H Split),左のビューを選択する（左右ビューONの場合のみ）
-tooltip_main_right_button,Select Right(H Split),右のビューを選択する（左右ビューONの場合のみ）
-tooltip_main_reload_button,Reload items,リロード
-tooltip_main_add_button,Add new layout,新しいレイアウトを追加する
-tooltip_main_duplicate_button,Duplicate selected layout,選択したレイアウトを複製する
-tooltip_main_rename_button,rename selected layout,選択したレイアウトの名前を変更する
-tooltip_main_remove_button,remove selected layout,選択したレイアウトの名前を削除する
-tooltip_main_main_path_line_edit,change layout directory path,レイアウトファイルのディレクトリを変更する
-to Label,to Label split break,行毎のLabelに変換
+,en,ja_JP,zh_Hans
+canvas_menu_save_button,Save,保存,保存
+canvas_menu_group_button,Group,グループ,分组
+canvas_menu_label_button,Label,ラベル,标签
+canvas_menu_text_document_button,TxtDoc,テキスト,笔记
+canvas_menu_bg_color_label,Bg:,背景色:,背景
+canvas_menu_lock_button,Lock,ロック,锁定
+canvas_menu_connect_button,Connect,接続,连线
+canvas_menu_unlock_button,Unlock,ロック解除,解锁
+canvas_menu_sound_label,SndVol:,音量:,音量
+Color,Color,色,颜色
+Black,Black,黒,黑色
+White,White,白,白色
+Red,Red,赤,红色
+Orange,Orange,橙,橙色
+Yellow,Yellow,黄,黄色
+Green,Green,緑,绿色
+Blue,Blue,青,蓝色
+Purple,Purple,紫,紫色
+Custom,Custom,カスタム,自定义
+connect_size_err,Select 2 Nodes only.,2つだけ選択してください。,请选择两个节点进行连线。
+Edited data will not be saved.,Edited data will not be saved.,編集中のデータは保存されません。,当前更改将丢失
+Edited data will not be saved.text,Edited data will not be saved. \nAre you sure you want to switch the displayed data?,編集中のデータは保存されません。\n画面を切り替えてよろしいですか？,当前更改尚未保存。\n确定要放弃更改并切换视图吗？
+Add json file.,Add json file.,レイアウトファイルを追加する,新建白板
+Duplicate json file.,Duplicate json file.,レイアウトファイルをコピーする,复制白板
+Rename json file.,Rename json file.,レイアウトファイルの名前を変更する,重命名白板
+Delete json file.,Delete json file.,レイアウトファイルを削除する,删除白板
+[{0}.json] is invalid name.,[%s.json] is invalid name.,[%s] はファイル名にできないので名前を変えてください,文件名 [%s.json] 无效。
+[{0}] is already exists.,[%s] is already exists.,[%s] はすでに存在します,[%s] 已存在。
+Lock,Lock,ロック,锁定
+Copy,Copy,コピー,复制
+Paste,Paste,ペースト,粘贴
+Copy only this,Copy only this,これだけコピー,仅复制此项
+Task,Task,タスクにする,设为任务
+Delete,Delete,削除,删除
+Edit,Edit,編集,编辑
+Make TxtDoc,Create TxtDoc,このファイルからテキストをつくる,从文件创建笔记
+Make Files,Create Files in this Dir,ディレクトリ内のファイルからつくる,添加此目录下的文件
+Copy Path,Copy Path,パスをコピー,复制路径
+Copy Link,Copy Link,リンクコピー,复制链接
+Show Play Scene Button,Show Play Scene Button,シーン再生ボタンを表示,显示运行场景按钮
+Edit Title,Edit Title,タイトル編集,编辑标题
+Save,Save,保存,保存
+Group Lock,Group Lock,グループ範囲ロック,锁定分组
+Group Unlock,Group Unlock,グループ範囲ロック解除,解锁分组
+Bg Transparent Light,Bg Transparent Light,背景透明 - 字黒,透明背景，黑色文字
+Bg Transparent Dark,Bg Transparent Dark,背景透明 - 字白,透明背景，白色文字
+Bg Light,Bg Light,背景白 - 字黒,白底黑字
+Bg Dark,Bg Dark,背景黒 - 字白,黑底白字
+Color White,Color White Line,白線,白色连线
+Color Black,Color Black Line,黒線,黑色连线
+Hide Editable Text,Hide Editable Text,文字編集欄表示,显示文本框
+Add Point,Add Point,ポイント追加,添加控制点
+Remove Point,Remove Point,ポイント削除,删除控制点
+Arrow To,Arrow To,矢印 終点,终点箭头
+Arrow From,Arrow From,矢印 始点,起点箭头
+Arrow Type Normal,Arrow Type Normal,通常,普通箭头
+Play Dialogic Timeline,Play Dialogic Timeline,Dialogic Timelineシーン再生,播放 Dialogic 时间轴
+main_dir_not_exists,[%s] is not exists.,[%s]は存在しないディレクトリです。,目录 [%s] 不存在。
+main_changed_dir_path,changed directory to [%s],[%s] へディレクトリを変更しました。,目录已更改为 [%s]。
+tooltip_main_window_button,Open Floating Window,別ウィンドウで開く/閉じる,打开或关闭浮动窗口
+tooltip_main_split_button,Toggle H Split View,左右ビューに切り替える,切换左右分屏
+tooltip_main_left_button,Select Left(H Split),左のビューを選択する（左右ビューONの場合のみ）,选择左侧画布
+tooltip_main_right_button,Select Right(H Split),右のビューを選択する（左右ビューONの場合のみ）,选择右侧画布
+tooltip_main_reload_button,Reload items,リロード,刷新白板列表
+tooltip_main_add_button,Add new layout,新しいレイアウトを追加する,新建白板
+tooltip_main_duplicate_button,Duplicate selected layout,選択したレイアウトを複製する,复制所选白板
+tooltip_main_rename_button,rename selected layout,選択したレイアウトの名前を変更する,重命名所选白板
+tooltip_main_remove_button,remove selected layout,選択したレイアウトの名前を削除する,删除所选白板
+tooltip_main_main_path_line_edit,change layout directory path,レイアウトファイルのディレクトリを変更する,更改白板保存目录
+to Label,to Label split break,行毎のLabelに変換,按行拆分为标签
+[{0}] is not exists.,[%s] does not exist.,[%s] は存在しません。,[%s] 不存在。
+search_button,Find on this board,このボード内を検索,在当前白板中查找
+search_placeholder,"Level, #tag or note",レベル、#タグ、メモ,关卡、#标签或笔记
+search_prev,Previous match,前の検索結果,上一个匹配项
+search_next,Next match,次の検索結果,下一个匹配项
+search_results,All matches,すべての検索結果,全部结果
+search_none,No matches,一致する項目がありません,未找到匹配项
+search_open,Open Scene,シーンを開く,打开场景
+search_choose,Choose Scene…,シーンを選択…,选择场景…
+search_missing,Scene file missing,シーンファイルが見つかりません,找不到场景文件
+search_close,Close search,検索を閉じる,关闭搜索
+search_hint,Enter / Shift+Enter to cycle · %s+Enter to open,Enter / Shift+Enter で移動 · %s+Enter でシーンを開く,Enter / Shift+Enter 切换结果 · %s+Enter 打开场景
+search_untitled,Untitled,無題,无标题
+board_save_warning,Idea Board · File warning,アイデアボード · ファイルの警告,白板文件提示
+board_save_conflict,Another view of %s has unsaved changes. Nothing was overwritten. Copy the edits you need and reload the other view before saving.,%s の別のビューに未保存の変更があります。上書きしていません。必要な変更をコピーし、もう一方を再読み込みしてから保存してください。,%s 的另一个视图也有未保存的修改。文件未被覆盖。请先复制要保留的内容，再在需要放弃的一侧重新选择该白板并确认放弃，最后保存另一侧。
+board_disk_changed,%s changed on disk. Your draft is still open. Copy your edits before reloading the board.,%s はディスク上で変更されました。編集中の内容をコピーしてから再読み込みしてください。,%s 已在磁盘上变更或移除。草稿仍在当前视图，请先复制要保留的内容再重新加载白板。
+board_write_failed,Could not save %s. Your edits are still open. Check the folder and try again.,%s を保存できませんでした。編集内容は保持されています。フォルダーを確認してください。,%s 保存失败。当前修改仍在视图中，请检查文件夹后重试。
+board_load_failed,Could not load %s. Check the path and JSON format.,%s を読み込めません。パスと JSON 形式を確認してください。,%s 加载失败，请检查文件路径和 JSON 格式。
+board_unsaved,Board edits are unsaved. Resolve any conflicting views before closing.,未保存の変更があります。ボードの競合を解決してから閉じてください。,白板仍有未保存的修改。请在关闭前处理视图间的冲突。

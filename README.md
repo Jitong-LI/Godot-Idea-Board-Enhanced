@@ -1,57 +1,65 @@
-# godot-idea-board
+# Godot Idea Board Enhanced
 
-Design all Godot editor items. Godot4 addon.
+**[v1.1.0-beta.1 · Downloads](https://github.com/Jitong-LI/Godot-Idea-Board-Enhanced/releases/tag/v1.1.0-beta.1)** · [中文快速上手](examples/lantern_run/README.md) · [日本語](#jpreadme) · [MIT](LICENSE)
 
-[日本語READMEはこちら japanese readme is here](#jpreadme)
+Find a level by the words in a design note, jump to its card and open the scene in Godot. This is an independent fork of [Folta’s Godot Idea Board](https://github.com/folt-a/godot-idea-board) maintained by [Jitong-LI](https://github.com/Jitong-LI). The search feature builds on [upstream issue #15](https://github.com/folt-a/godot-idea-board/issues/15).
 
-There is no need to go back and forth between the design document tool and the Godot editor.
+![A search for the fragile bridge mechanic highlights its level design note](docs/board-search.png)
 
-You can create related design for program files within the Godot editor (you can move the canvas and jump!). You can also create Game character correlations document.
+## Try it in a minute
 
-You can arrange and manage items such as (scenes, resources, files, directories) in your Godot4 project as you wish.
+| Download | Use it for |
+| --- | --- |
+| [GameJam.zip](https://github.com/Jitong-LI/Godot-Idea-Board-Enhanced/releases/download/v1.1.0-beta.1/Godot-Idea-Board-Enhanced-v1.1.0-beta.1-GameJam.zip) | Import the included `project.godot` to explore two connected levels and their shared script. |
+| [Addon.zip](https://github.com/Jitong-LI/Godot-Idea-Board-Enhanced/releases/download/v1.1.0-beta.1/Godot-Idea-Board-Enhanced-v1.1.0-beta.1-Addon.zip) | Install the plugin in an existing project. |
+| [SHA256SUMS.txt](https://github.com/Jitong-LI/Godot-Idea-Board-Enhanced/releases/download/v1.1.0-beta.1/SHA256SUMS.txt) | Verify either ZIP. |
 
-![image](https://user-images.githubusercontent.com/32963227/200152885-cd65ccfa-8bd3-44d0-94d7-bf41459ef674.png)
+Tested on macOS with Godot **4.7.2**. Other platforms and engine versions are unverified for this beta. Use the named GameJam download for the full sample. The repository's export rules limit auto-generated source archives to the add-on.
 
----
+Open **Board → Lantern Run**, press **Ctrl+F** (**⌘F** on macOS) and type `#bridge`. Choose **Open Scene**, then **F6**. Walk right twice and up once. The glass tile behind you vanishes. Press **Z** to undo. **F5** starts the full game.
 
-**There are major changes to GraphEdit in Godot 4.2. Please use Godot version `4.2` or later.**
+中文版可搜索 `#塌桥`，点击「打开场景」后按 **F6** 试玩第二关。按 **F5** 从第一关开始。详见[操作指南与关卡编辑说明](examples/lantern_run/README.md)。
 
-**Godot4.2 でGraphEditに大きな変更があります。 Godot4.2以上のバージョンを使用してください。**
+![Lantern Run, the playable two-level sample](docs/lantern-run.png)
 
----
+## Install or upgrade
 
-Recent Updates
+1. Back up your layout JSON files first. The original plugin may store them inside `addons/godot-idea-board/savedata/`.
+2. Close the editor and copy the add-on into `res://addons/godot-idea-board/`. The fork uses the original directory for compatibility. Keep your own layouts when updating files.
+3. Reopen Godot and enable **Godot Idea Board Enhanced** under **Project Settings → Plugins**. Select **Board**, then a layout in the sidebar.
 
-- 2023/03/02 Renamed this add-on. project-design-links → idea-board
-- 2023/03/05 UndoRedo is removed.
-- 2023/03/05 connection Arrows are now useful.
-- 2023/03/05 Markdown h1~h5 colors are changed now normal colors.
-- 2023/03/08 fix window mode position. top-left at current monitor.
-- 2023/03/08 Dialogic files(dtl, dch). play timeline with .dtl.
+## Saving and split view
 
-最近の更新履歴
-- 2023/03/02 わかりにくいアドオン名を変えました。 project-design-links → idea-board
-- 2023/03/05 不安定だったUndoRedoが削除されました。
-- 2023/03/05 接続の矢印が便利になりました。
-- 2023/03/05 マークダウンのh1~h5の色を通常色にしました
-- 2023/03/08 ウィンドウモードの窓位置を修正しました。メインモニターの左上に出ます。
-- 2023/03/08 「Dialogic」ファイルを配置すると、Dialogicのタイムラインの再生が行えるようになりました。
+Typing in a note, title or label marks the layout as edited immediately. Switching layouts or closing an edited split pane asks before discarding changes. Use the board's **Save** button to write the layout.
 
----
+- When two panes show the same layout, saving one refreshes the unedited pane. The panes keep their own zoom and scroll position.
+- If both panes have drafts, the plugin stops the write. Copy any text you need, select the pane to discard, reselect its layout and confirm. Save the surviving pane.
+- A changed or deleted layout on disk blocks the write. Keep your draft open while you check the file. When Godot requests an external save and the write is blocked, the plugin attempts to save separate JSON copies under `user://idea-board-recovery/`. Open **Project → Open User Data Folder**, copy a recovery file to the board directory under a new name and refresh the sidebar.
+- These protections cover board JSON files. They do not merge concurrent edits or manage external files edited from a text card.
 
-## Install
+中文提示：两边都修改过同一白板时，插件会暂停保存。先复制要保留的内容，选择需要放弃的一侧，重新点选该白板并确认放弃，再保存另一侧。若 Godot 请求写入外部数据时仍有冲突，可在项目的用户数据文件夹中查看 `idea-board-recovery`。
 
-download this repostitory.
+## Reproduce the checks
 
-Copy this addons/godot-idea-board directory to your godot project's addons directory.
+Run from the repository root with Python 3 and the Godot executable on your path. The editor checks use disposable copies. The GUI option also tests saving actual scenes with a renderer.
 
-**Reload Project.**
+```sh
+python3 tests/run_editor_test.py godot
+python3 tests/run_editor_test.py godot --gui
+godot --headless --path . --script res://tests/test_lantern_run.gd
+```
 
-![image](https://user-images.githubusercontent.com/32963227/222911944-7b31ce7d-4d67-4284-b4ef-ca3e73ca0e28.png)
+To package a Git checkout, run `python3 tools/package_release.py --ref HEAD --output build`.
 
-"Board" at Topbar
+## Find a card and open its scene
 
----
+Open **Board**, select a layout, and press **Ctrl+F** (**⌘F** on macOS) or click the magnifier. Search uses the current canvas, including unsaved edits. Enter a level name, a filename, a label, a group title, a link name or words from a note. Add tags such as `#bridge` to labels or notes. Search terms are case-insensitive and all must match. A term starting with `#` matches a whole tag.
+
+- The first hit is highlighted as you type. Use **Enter** and **Shift+Enter** to cycle, click the result count to choose a hit, or press **Esc** to close.
+- **Open Scene** or **Ctrl+Enter** (**⌘Enter** on macOS) opens a scene card, or a scene directly connected to the hit. For several connections, choose a path. Missing scenes remain searchable but cannot be opened.
+- In split view, use the magnifier on the desired side. The shortcut uses the focused canvas, falling back to the side selected in the sidebar.
+
+The full repository includes [Lantern Run · 灯火接力](examples/lantern_run/README.md), a two-level Game Jam project. Open its root `project.godot`, select **Board → Lantern Run**, and try `#bridge`. Press **F5** to play. The add-on alone does not install the game.
 
 ## Feature
 
@@ -545,6 +553,14 @@ Markdownテキストは、RichTextLabelになっているのでひらがなな�
 または、エディタ設定にて、日本語フォントに変更してください。エディタ全部変わりますが……
 
 ---
+
+## カードの検索とシーンへの移動
+
+**Board** でレイアウトを選び、虫眼鏡か **Ctrl+F**（macOS は **⌘F**）で検索します。現在のキャンバス上のシーン名、ファイル名、ラベル、グループ、リンク、メモの本文が対象です。未保存の編集も反映します。空白で区切った語はすべて一致する必要があります。`#bridge` のように書いたタグは完全一致で検索できます。
+
+**Enter** と **Shift+Enter** で結果を移動し、件数をクリックすると一覧を開きます。**シーンを開く** か **Ctrl+Enter**（macOS は **⌘Enter**）で直接つながるシーンを開けます。候補が複数あればパスを選択します。**Esc** で検索を閉じます。
+
+リポジトリ全体に含まれる [Lantern Run](examples/lantern_run/README.md) では、**Board → Lantern Run** で `#bridge` を検索して試せます。**F5** でゲームを開始します。
 
 ## メインの機能
 

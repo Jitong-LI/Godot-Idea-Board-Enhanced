@@ -1,29 +1,28 @@
 @tool
 extends EditorPlugin
 
-@onready var godot_sekkei = godot_sekkei_path.instantiate()
-var godot_sekkei_path = preload("res://addons/godot-idea-board/sekkei_main.tscn")
+var godot_sekkei
+var _board_visible := false
 
 func _enter_tree():
 	get_tree().set_meta("__editor_interface", get_editor_interface())
 
 func _ready():
-	init()
+	# On first project import, plugins start before SVG textures are available.
+	var filesystem = get_editor_interface().get_resource_filesystem()
+	while not ResourceLoader.exists("res://addons/godot-idea-board/icon/handle.svg"):
+		await filesystem.filesystem_changed
 
-func init():
-	godot_sekkei.visible = false
-#	add_control_to_dock(EditorPlugin.DOCK_SLOT_LEFT_BR, godot_sekkei)
-#	add_control_to_bottom_panel(godot_sekkei,"BottomPanelPlugin")
-#	godot_sekkei.name = "DockPlugin"
-#	add_tool_menu_item("ToolPlugin",func():return)
-#	add_tool_submenu_item("ToolSubPlugin", PopupMenu.new())
-
+	godot_sekkei = load("res://addons/godot-idea-board/sekkei_main.tscn").instantiate()
+	godot_sekkei.visible = _board_visible
 	get_editor_interface().get_editor_main_screen().add_child(godot_sekkei)
 	godot_sekkei.resource_previewer = get_editor_interface().get_resource_previewer()
 	godot_sekkei.editor_interface = get_editor_interface()
 	godot_sekkei.init()
 
 func _exit_tree():
+	if not is_instance_valid(godot_sekkei):
+		return
 	get_editor_interface().get_editor_main_screen().remove_child(godot_sekkei)
 	godot_sekkei.queue_free()
 
@@ -40,15 +39,22 @@ func _get_plugin_icon():
 
 
 func _make_visible(visible):
-	godot_sekkei.visible = visible
-	if visible:
-		godot_sekkei.show()
+	_board_visible = visible
+	if is_instance_valid(godot_sekkei):
+		godot_sekkei.visible = visible
 
 
 func _apply_changes():
-	godot_sekkei.save()
+	if is_instance_valid(godot_sekkei):
+		godot_sekkei.save()
+
+
+func _get_unsaved_status(for_scene: String) -> String:
+	if for_scene.is_empty() and is_instance_valid(godot_sekkei):
+		return godot_sekkei.unsaved_status()
+	return ""
 
 
 func _save_external_data():
-#	godot_sekkei.save()
-	pass
+	if is_instance_valid(godot_sekkei) and not godot_sekkei.save():
+		godot_sekkei.save_recovery_copies()

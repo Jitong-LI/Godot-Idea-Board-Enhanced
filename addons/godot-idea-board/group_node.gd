@@ -103,6 +103,13 @@ func init(data = {}):
 	context_menu.always_on_top = _parent.is_window
 
 func _ready():
+	if get_parent() and get_parent().has_method("set_dirty"):
+		header_line_edit.text_changed.connect(get_parent().set_dirty)
+		context_menu.group_locked.connect(get_parent().set_dirty)
+		context_menu.group_unlocked.connect(get_parent().set_dirty)
+		context_menu.toggle_lock_selected.connect(get_parent().set_dirty)
+		locked_button.pressed.connect(get_parent().set_dirty)
+
 	for item in get_titlebar_hbox().get_children():
 		item.visible = false
 		item.size = Vector2.ZERO

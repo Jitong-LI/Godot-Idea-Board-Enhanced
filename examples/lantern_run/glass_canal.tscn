@@ -1,0 +1,18 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://examples/lantern_run/lantern_run.gd" id="1_game"]
+
+[node name="GlassCanal" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_game")
+second_stage = true
+layout = "..#L#..#L#.
+..#.X..X.#.
+S#X.#X##.#G
+..#.X#.X.#.
+..###L.###."

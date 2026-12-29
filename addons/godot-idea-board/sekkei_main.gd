@@ -89,6 +89,7 @@ var _confirmed_exec:Callable
 @onready var file_name_message_label:Label = %FileNameMessageLabel
 
 @onready var confirmation_dialog:ConfirmationDialog = $ConfirmationDialog
+@onready var save_warning:AcceptDialog = $SaveWarning
 
 #-----------------------------------------------------------
 #12. optional built-in virtual _init method
@@ -168,7 +169,7 @@ func init():
 	main_path_line_edit.text = save_json_dir_path
 
 	var dir = DirAccess.open("res://")
-	if dir.dir_exists(save_json_dir_path):
+	if not dir.dir_exists(save_json_dir_path):
 		dir.make_dir_recursive(save_json_dir_path)
 
 	sekkei_graph_1.init(self)
@@ -179,34 +180,49 @@ func init():
 #-----------------------------------------------------------
 #14. remaining built-in virtual methods
 #-----------------------------------------------------------
+func _confirm_discard(action: Callable):
+	_dialog_type = DIALOG_TYPE.SAVE_CONFIRM
+	confirmation_dialog.title = _S.tr("Edited data will not be saved.")
+	confirmation_dialog.dialog_text = _S.tr("Edited data will not be saved.text")
+	_confirmed_exec = action
+	confirmation_dialog.popup_centered()
+
+
 func _on_item_selected(index:int):
-	if _selected_index != -1:
-		saved_item_list.select(_selected_index, true)
-	# 編集中だったら確認ダイアログを出す
-	if no_data_reference_rect.visible:
-		_selected_sekkei_graph_update(index)
-	elif (_is_left and sekkei_graph_1.dirty) or (!_is_left and sekkei_graph_2.dirty):
-		_dialog_type = DIALOG_TYPE.SAVE_CONFIRM
-		confirmation_dialog.title = _S.tr("Edited data will not be saved.")
-		confirmation_dialog.dialog_text = _S.tr("Edited data will not be saved.text")
-		_confirmed_exec = _selected_sekkei_graph_update.bind(index)
-		confirmation_dialog.popup_centered()
+	if index < 0 or index >= saved_item_list.item_count:
+		return
+	var graph = sekkei_graph_1 if _is_left else sekkei_graph_2
+	if graph.visible and graph.dirty:
+		# Capture the pane before the confirmation dialog takes focus.
+		_select_current(graph)
+		_confirm_discard(_selected_sekkei_graph_update.bind(index, graph))
 	else:
-		_selected_sekkei_graph_update(index)
+		_selected_sekkei_graph_update(index, graph)
+
+
+func _select_current(graph):
+	_selected_index = -1
+	for i in saved_item_list.item_count:
+		if saved_item_list.get_item_metadata(i) == graph.save_json_file_path:
+			_selected_index = i
+			saved_item_list.select(i)
+			break
+
 
 func _on_pressed_left_button():
 	_is_left = true
+	_select_current(sekkei_graph_1)
 
 func _on_pressed_right_button():
 	_is_left = false
+	_select_current(sekkei_graph_2)
 
 func _on_toggled_window_button(button_pressed:bool):
 	if button_pressed:
-		var file = FileAccess.open(sekkei_graph_1.save_json_file_path,FileAccess.READ)
-		var json_str = file.get_as_text()
-		var datas = JSON.parse_string(json_str)
-		sekkei_graph_3.save_json_file_path = sekkei_graph_1.save_json_file_path
-		sekkei_graph_3.reset(datas)
+		if not _load_graph(sekkei_graph_3, sekkei_graph_1.save_json_file_path):
+			window_button.set_pressed_no_signal(false)
+			return
+
 		var base_size = editor_interface.get_base_control().size / 2
 
 		var win:int = DisplayServer.window_get_current_screen()
@@ -214,44 +230,56 @@ func _on_toggled_window_button(button_pressed:bool):
 		window.show()
 		window.position = pos + Vector2i(32,32)
 		window.size = base_size
-	else:
-		if window.visible:
-			if sekkei_graph_3.dirty:
-				_dialog_type = DIALOG_TYPE.SAVE_CONFIRM
-				confirmation_dialog.title = _S.tr("Edited data will not be saved.")
-				confirmation_dialog.dialog_text = _S.tr("Edited data will not be saved.text")
-				_confirmed_exec = _close_window
-				confirmation_dialog.popup_centered()
-			else:
-				_close_window()
+	elif window.visible:
+		if sekkei_graph_3.dirty:
+			window_button.set_pressed_no_signal(true)
+			_confirm_discard(_close_window)
+		else:
+			_close_window()
 
 
 func _on_toggled_split_button(button_pressed:bool):
+	if not button_pressed:
+		if sekkei_graph_2.dirty:
+			split_button.set_pressed_no_signal(true)
+			_confirm_discard(_close_split)
+		else:
+			_close_split()
+		return
+	if not sekkei_graph_1.visible or not _load_graph(sekkei_graph_2, sekkei_graph_1.save_json_file_path):
+		split_button.set_pressed_no_signal(false)
+		return
+	_right_selected_text = _left_selected_text
 	_is_left = true
-	if button_pressed:
-		# 左右を有効化する
-		left_button.disabled = false
-		right_button.disabled = false
-		left_button.button_pressed = true
+	left_button.disabled = false
+	right_button.disabled = false
+	left_button.button_pressed = true
+	sekkei_graph_2.visible = true
+	window_button.disabled = true
 
-		# 右を現在の選択で初期化
-		_is_left = false
-		_on_item_selected(_selected_index)
-		_is_left = true
 
-		sekkei_graph_2.visible = true
+func _close_split():
+	split_button.set_pressed_no_signal(false)
+	_is_left = true
+	left_button.disabled = true
+	right_button.disabled = true
+	sekkei_graph_2.visible = false
+	sekkei_graph_2.dirty = false
+	window_button.disabled = false
+	_select_current(sekkei_graph_1)
 
-		window_button.disabled = true
-	else:
-		right_button.disabled = true
-		left_button.disabled = true
-		sekkei_graph_2.visible = false
-
-		window_button.disabled = false
 
 func _on_pressed_reload_button():
+	if sekkei_graph_1.dirty or (sekkei_graph_2.visible and sekkei_graph_2.dirty):
+		_confirm_discard(_reload_boards)
+		return
+	_reload_boards()
+
+
+func _reload_boards():
 	save_json_dir_path = ProjectSettings.get_setting("godot_idea_board/directory_path")
 	update_saved_item_list()
+
 
 func _on_pressed_add_button():
 	_dialog_type = DIALOG_TYPE.ADD
@@ -264,8 +292,7 @@ func _on_pressed_add_button():
 	file_name_line_edit.grab_focus()
 
 func _on_pressed_duplicate_button():
-	if _selected_index == -1: return
-	save()
+	if _selected_index == -1 or not save(): return
 	file_name_dialog.title = _S.tr("Duplicate json file.")
 	file_name_dialog.dialog_text = "\n\n" + _S.tr("Duplicate json file.")+"\nOrg : " + saved_item_list.get_item_metadata(_selected_index)
 	file_name_line_edit.text = saved_item_list.get_item_text(_selected_index)
@@ -276,8 +303,7 @@ func _on_pressed_duplicate_button():
 	file_name_line_edit.grab_focus()
 
 func _on_pressed_rename_button():
-	if _selected_index == -1: return
-	save()
+	if _selected_index == -1 or not save(): return
 	file_name_dialog.title = _S.tr("Rename json file.")
 	file_name_dialog.dialog_text = "\n\n" + _S.tr("Rename json file.")+"\nOrg : " + saved_item_list.get_item_metadata(_selected_index)
 	file_name_line_edit.text = saved_item_list.get_item_text(_selected_index)
@@ -288,8 +314,7 @@ func _on_pressed_rename_button():
 	file_name_line_edit.grab_focus()
 
 func _on_pressed_remove_button():
-	if _selected_index == -1: return
-	save()
+	if _selected_index == -1 or not save(): return
 	_dialog_type = DIALOG_TYPE.REMOVE_CONFIRM
 	confirmation_dialog.title = _S.tr("Delete json file.")
 	confirmation_dialog.dialog_text = _S.tr("Delete json file.")
@@ -396,16 +421,122 @@ func _on_close_requested_window():
 #-----------------------------------------------------------
 #15. public methods
 #-----------------------------------------------------------
-func save():
-#	HeaderLarge
+func _open_graphs() -> Array:
+	var graphs := []
 	if sekkei_graph_1.visible:
-		sekkei_graph_1.save()
+		graphs.append(sekkei_graph_1)
 	if sekkei_graph_2.visible:
-		sekkei_graph_2.save()
+		graphs.append(sekkei_graph_2)
+	if window.visible:
+		graphs.append(sekkei_graph_3)
+	return graphs
+
+
+func unsaved_status() -> String:
+	for graph in _open_graphs():
+		if graph.dirty:
+			return _S.tr("board_unsaved")
+	return ""
+
+
+func save_recovery_copies():
+	# Godot can proceed to exit after calling _save_external_data. If a
+	# conflict blocked the requested save, retain each draft outside res://.
+	var directory := "user://idea-board-recovery"
+	if DirAccess.make_dir_recursive_absolute(directory) != OK:
+		push_error("Cannot create " + directory)
+		return
+	for graph in _open_graphs():
+		if not graph.dirty:
+			continue
+		var contents := JSON.stringify(graph.layout_data())
+		var stem: String = graph.save_json_file_path.get_file().get_basename()
+		var filename := "%s-%s-%s.json" % [stem, graph.name, contents.sha256_text().left(16)]
+		var path := directory.path_join(filename)
+		if not FileAccess.file_exists(path) or FileAccess.get_file_as_string(path) != contents:
+			if not _write_complete(path, contents):
+				push_error("Cannot save draft " + path)
+				continue
+			print("Idea Board recovery copy saved to ", path)
+
+
+func _warn(key: String, path: String) -> bool:
+	save_warning.title = _S.tr("board_save_warning")
+	save_warning.dialog_text = _S.tr(key) % path
+	if save_warning.is_inside_tree() and not save_warning.visible:
+		save_warning.popup_centered()
+	return false
+
+
+func save() -> bool:
+	# An editor-wide save may run even while Board is hidden.
+	var ok := true
+	var visited := {}
+	for graph in _open_graphs():
+		var path: String = graph.save_json_file_path
+		if graph.dirty and not visited.has(path):
+			visited[path] = true
+			if not save_graph(graph):
+				ok = false
+	return ok
+
+
+func save_graph(source) -> bool:
+	var path: String = source.save_json_file_path
+	if path.is_empty():
+		return false
+	var peers := []
+	for graph in _open_graphs():
+		if graph == source or graph.save_json_file_path != path:
+			continue
+		if graph.dirty:
+			return _warn("board_save_conflict", path)
+		peers.append(graph)
+
+	# A different editor process may have changed or removed this file.
+	if path == source.loaded_path:
+		if not FileAccess.file_exists(path) or FileAccess.get_file_as_string(path).sha256_text() != source.loaded_version:
+			return _warn("board_disk_changed", path)
+	var data: Dictionary = source.layout_data()
+	var contents := JSON.stringify(data)
+	if not _write_complete(path, contents):
+		return _warn("board_write_failed", path)
+
+	source.loaded_path = path
+	source.loaded_version = contents.sha256_text()
+	source.dirty = false
+	for peer in peers:
+		if not peer.is_inside_tree():
+			continue # Godot may request a final save after detaching the screen.
+		var old_zoom: float = peer.zoom
+		var old_scroll: Vector2 = peer.scroll_offset
+		peer.load_layout(path, contents, data)
+		peer.zoom = old_zoom
+		peer.scroll_offset = old_scroll
+	return true
+
+
+func _write_complete(path: String, contents: String) -> bool:
+	var temp_path := path + ".tmp-" + str(OS.get_process_id()) + "-" + str(Time.get_ticks_usec())
+	var file := FileAccess.open(temp_path, FileAccess.WRITE)
+	if not file:
+		return false
+	file.store_string(contents)
+	file.flush()
+	var success := file.get_error() == OK and file.get_length() == contents.to_utf8_buffer().size()
+	file.close()
+	# Replace the layout only after a complete write in the same directory.
+	if not success or DirAccess.rename_absolute(temp_path, path) != OK:
+		DirAccess.remove_absolute(temp_path)
+		return false
+	return true
+
 
 func get_save_files() -> Array[String]:
 	var files:Array[String] = []
 	var dir = DirAccess.open(save_json_dir_path)
+	if not dir:
+		return files
 	for file in dir.get_files():
 		if file.get_extension() == "json":
 			files.append(file)
@@ -434,61 +565,76 @@ func update_saved_item_list():
 		no_data_reference_rect.visible = false
 
 #	読み込みなおす
-	var exists_left = false
+	var exists_left := false
+	var exists_right := false
 	for item_index in saved_item_list.item_count:
 		if saved_item_list.get_item_text(item_index) == _left_selected_text:
-			_on_item_selected(item_index)
-			exists_left = true
+			exists_left = _selected_sekkei_graph_update(item_index, sekkei_graph_1)
 		if split_button.button_pressed and saved_item_list.get_item_text(item_index) == _right_selected_text:
-			var now_pressed = _is_left
-			_is_left = false
-			_on_item_selected(item_index)
-			_is_left = now_pressed
-
-	# 開くファイルがなければGraphEditを表示しない
-	if !exists_left:
+			exists_right = _selected_sekkei_graph_update(item_index, sekkei_graph_2)
+	if split_button.button_pressed and (not exists_left or not exists_right):
+		_close_split()
+	if not exists_left:
+		_selected_index = -1
 		sekkei_graph_1.visible = false
 		no_data_reference_rect.visible = true
-
+	else:
+		_select_current(sekkei_graph_1 if _is_left else sekkei_graph_2)
 	main_path_line_edit.text = save_json_dir_path
 
-func select_by_json_path(path:String) -> bool:
+
+func select_by_json_path(path:String, graph = null) -> bool:
+	if not graph:
+		graph = sekkei_graph_1 if _is_left else sekkei_graph_2
+	if graph.dirty:
+		return false
 	for index in saved_item_list.item_count:
 		if saved_item_list.get_item_metadata(index) == path:
-			_selected_sekkei_graph_update(index)
-			return true
+			return _selected_sekkei_graph_update(index, graph)
 	return false
 
-#-----------------------------------------------------------
-#16. private methods
-#-----------------------------------------------------------
 
-## GraphEditのデータを選択したjsonのデータで初期化する
-func _selected_sekkei_graph_update(index:int):
+func _load_graph(graph, path: String) -> bool:
+	if path.is_empty():
+		return false
+	var file := FileAccess.open(path, FileAccess.READ)
+	if not file:
+		return _warn("board_load_failed", path)
+	var contents := file.get_as_text()
+	var parsed := JSON.new()
+	if parsed.parse(contents) != OK or not parsed.data is Dictionary:
+		return _warn("board_load_failed", path)
+	# A new layout starts as {}. Never reinterpret unrelated JSON as an
+	# empty board or silently drop card types this editor cannot round-trip.
+	var data: Dictionary = parsed.data
+	if not data.is_empty() and not data.get("data") is Array:
+		return _warn("board_load_failed", path)
+	for card in data.get("data", []):
+		if not card is Dictionary or card.get("node") not in ["Label", "TextDocument", "Group", "Link", "File", "LineHandle"]:
+			return _warn("board_load_failed", path)
+	graph.load_layout(path, contents, data)
+	return true
+
+
+func _selected_sekkei_graph_update(index:int, graph) -> bool:
+	if not _load_graph(graph, saved_item_list.get_item_metadata(index)):
+		_select_current(graph)
+		return false
 	_selected_index = index
-	var json_path = saved_item_list.get_item_metadata(index)
-	if json_path == null:
-		return
-	var file = FileAccess.open(json_path,FileAccess.READ)
-	var json_str = file.get_as_text()
-	var datas = JSON.parse_string(json_str)
-
-	if _is_left:
-		sekkei_graph_1.save_json_file_path = json_path
-		sekkei_graph_1.reset(datas)
+	if graph == sekkei_graph_1:
 		_left_selected_text = saved_item_list.get_item_text(index)
 		sekkei_graph_1.visible = true
-		no_data_reference_rect.visible = false
-	else:
-		sekkei_graph_2.save_json_file_path = json_path
-		sekkei_graph_2.reset(datas)
+	elif graph == sekkei_graph_2:
 		_right_selected_text = saved_item_list.get_item_text(index)
-		no_data_reference_rect.visible = false
+	no_data_reference_rect.visible = false
 	saved_item_list.select(index, true)
+	return true
+
 
 func _close_window():
 	window.hide()
-	window_button.button_pressed = false
+	window_button.set_pressed_no_signal(false)
+	sekkei_graph_3.dirty = false
 
 #
 # 翻訳
